@@ -9,8 +9,10 @@ fn part1(input: &str) -> usize {
     total_size
 }
 
-fn part2(_input: &str) -> usize {
-    0
+fn part2(input: &str) -> usize {
+    let lines = parse_lines(input);
+    let barcode = lines.join("");
+    build_program(&barcode)
 }
 
 fn build_program(code: &str) -> usize {
@@ -46,7 +48,9 @@ fn main() {
 mod tests {
     use super::*;
 
-    const SAMPLE: &str = "\
+    #[test]
+    fn test_part1() {
+        let sample: &str = "\
 rgbrgbrgbr
 ?rv
 o??v???y
@@ -54,14 +58,27 @@ o??v???y
 ??b?????
 ???
 ";
-
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(SAMPLE), 16);
+        assert_eq!(part1(sample), 16);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(SAMPLE), 0);
+        let sample: &str = "\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+ ";
+        assert_eq!(part2(sample), 16);
     }
 }

@@ -1,42 +1,47 @@
 use advent_of_code_2026::grid::Grid;
 use advent_of_code_2026::io;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-enum Depth {
-    OneRow,
-    AllRows,
-}
+use std::collections::HashSet;
 
 fn part1(input: &str) -> usize {
     let grid = Grid::from_str(input, |ch| ch);
-    calculate_squares(&grid, Depth::OneRow)
+    let set = build_set(&grid);
+    calculate_squares2(&set, true)
 }
 
 fn part2(input: &str) -> usize {
     let grid = Grid::from_str(input, |ch| ch);
-    calculate_squares(&grid, Depth::AllRows)
+    let set = build_set(&grid);
+    calculate_squares2(&set, false)
 }
 
-fn calculate_squares(grid: &Grid<char>, depth: Depth) -> usize {
-    let mut squares: usize = 0;
+fn build_set(grid: &Grid<char>) -> HashSet<(i64, i64)> {
+    let mut set = HashSet::new();
+
     for y in 0..grid.y_size as i64 {
         for x in 0..grid.x_size as i64 {
             if grid.get_unwrapped(y, x) == &'.' {
                 continue;
             }
-            let y_limit = match depth {
-                Depth::OneRow => y + 1,
-                Depth::AllRows => grid.y_size as i64,
-            };
-            for ys in y..y_limit {
-                for xs in (x + 1)..grid.x_size as i64 {
-                    if (grid.get_unwrapped(ys, xs) == &'#')
-                        && (grid.get(y + (xs - x), x - (ys - y)).unwrap_or(&'.') == &'#')
-                        && (grid.get(ys + (xs - x), xs - (ys - y)).unwrap_or(&'.') == &'#')
-                    {
-                        squares += 1;
-                    }
-                }
+            set.insert((y, x));
+        }
+    }
+    set
+}
+
+fn calculate_squares2(set: &HashSet<(i64, i64)>, is_single_row_limit: bool) -> usize {
+    let mut squares: usize = 0;
+    for (y1, x1) in set {
+        for (y2, x2) in set {
+            if (y1 > y2) || (x1 >= x2) {
+                continue;
+            }
+            if is_single_row_limit && (y2 > y1) {
+                continue;
+            }
+            if set.contains(&(y1 + (x2 - x1), x1 - (y2 - y1)))
+                && set.contains(&(y2 + (x2 - x1), x2 - (y2 - y1)))
+            {
+                squares += 1;
             }
         }
     }

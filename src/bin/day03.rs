@@ -22,8 +22,27 @@ fn part1(input: &str) -> usize {
     squares
 }
 
-fn part2(_input: &str) -> usize {
-    0
+fn part2(input: &str) -> usize {
+    let grid = Grid::from_str(input, |ch| ch);
+    let mut squares: usize = 0;
+    for y in 0..grid.y_size as i64 {
+        for x in 0..grid.x_size as i64 {
+            if grid.get_unwrapped(y, x) == &'.' {
+                continue;
+            }
+            for ys in y..grid.x_size as i64 {
+                for xs in (x + 1)..grid.x_size as i64 {
+                    if (grid.get_unwrapped(ys, xs) == &'#')
+                        && (grid.get(y + (xs - x), x - (ys - y)).unwrap_or(&'.') == &'#')
+                        && (grid.get(ys + (xs - x), xs - (ys - y)).unwrap_or(&'.') == &'#')
+                    {
+                        squares += 1;
+                    }
+                }
+            }
+        }
+    }
+    squares
 }
 
 fn main() {
@@ -67,6 +86,46 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(""), 0);
+        let sample1: &str = "\
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+";
+        assert_eq!(part2(sample1), 6);
+
+        let sample2: &str = "\
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+";
+        assert_eq!(part2(sample2), 6);
+
+        let sample3: &str = "\
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+";
+        assert_eq!(part2(sample3), 5);
+
+        let sample4: &str = "\
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+";
+        assert_eq!(part2(sample4), 196);
     }
 }

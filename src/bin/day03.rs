@@ -3,15 +3,15 @@ use advent_of_code_2026::io;
 use std::collections::HashSet;
 
 fn part1(input: &str) -> usize {
-    let grid = Grid::from_str(input, |ch| ch);
+    let grid = Grid::from_str(input, std::convert::identity);
     let set = build_set(&grid);
-    calculate_squares2(&set, true)
+    count_squares(&set, true)
 }
 
 fn part2(input: &str) -> usize {
-    let grid = Grid::from_str(input, |ch| ch);
+    let grid = Grid::from_str(input, std::convert::identity);
     let set = build_set(&grid);
-    calculate_squares2(&set, false)
+    count_squares(&set, false)
 }
 
 fn build_set(grid: &Grid<char>) -> HashSet<(i64, i64)> {
@@ -28,8 +28,8 @@ fn build_set(grid: &Grid<char>) -> HashSet<(i64, i64)> {
     set
 }
 
-fn calculate_squares2(set: &HashSet<(i64, i64)>, is_single_row_limit: bool) -> usize {
-    let mut squares: usize = 0;
+fn count_squares(set: &HashSet<(i64, i64)>, is_single_row_limit: bool) -> usize {
+    let mut squares = 0;
     for (y1, x1) in set {
         for (y2, x2) in set {
             if (y1 > y2) || (x1 >= x2) {
@@ -38,9 +38,9 @@ fn calculate_squares2(set: &HashSet<(i64, i64)>, is_single_row_limit: bool) -> u
             if is_single_row_limit && (y2 > y1) {
                 continue;
             }
-            if set.contains(&(y1 + (x2 - x1), x1 - (y2 - y1)))
-                && set.contains(&(y2 + (x2 - x1), x2 - (y2 - y1)))
-            {
+
+            let (dy, dx) = (y2 - y1, x2 - x1);
+            if set.contains(&(y1 + dx, x1 - dy)) && set.contains(&(y2 + dx, x2 - dy)) {
                 squares += 1;
             }
         }

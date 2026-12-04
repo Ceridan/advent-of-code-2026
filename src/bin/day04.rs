@@ -1,21 +1,18 @@
-use advent_of_code_2026::io::{self, parse_lines};
+use advent_of_code_2026::io;
 
 fn part1(input: &str) -> usize {
-    let lines = parse_lines(input);
-    let mut total_size = 0;
-    for code in lines {
-        total_size += build_program(code);
-    }
-    total_size
+    io::parse_lines(input)
+        .into_iter()
+        .map(min_program_len)
+        .sum()
 }
 
 fn part2(input: &str) -> usize {
-    let lines = parse_lines(input);
-    let barcode = lines.join("");
-    build_program(&barcode)
+    let barcode = io::parse_lines(input).join("");
+    min_program_len(&barcode)
 }
 
-fn build_program(code: &str) -> usize {
+fn min_program_len(code: &str) -> usize {
     for size in 1..=code.len() {
         let mut patterns = vec!['?'; size];
         let mut is_found = true;

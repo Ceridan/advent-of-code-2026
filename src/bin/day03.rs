@@ -1,28 +1,24 @@
-use advent_of_code_2026::grid::Grid;
 use advent_of_code_2026::io;
 use std::collections::HashSet;
 
 fn part1(input: &str) -> usize {
-    let grid = Grid::from_str(input, std::convert::identity);
-    let set = build_set(&grid);
+    let set = parse_input(input);
     count_squares(&set, true)
 }
 
 fn part2(input: &str) -> usize {
-    let grid = Grid::from_str(input, std::convert::identity);
-    let set = build_set(&grid);
+    let set = parse_input(input);
     count_squares(&set, false)
 }
 
-fn build_set(grid: &Grid<char>) -> HashSet<(i64, i64)> {
+fn parse_input(input: &str) -> HashSet<(i64, i64)> {
+    let lines = input.lines().map(str::trim).filter(|line| !line.is_empty());
     let mut set = HashSet::new();
-
-    for y in 0..grid.y_size as i64 {
-        for x in 0..grid.x_size as i64 {
-            if grid.get_unwrapped(y, x) == &'.' {
-                continue;
+    for (y, line) in lines.enumerate() {
+        for (x, ch) in line.chars().enumerate() {
+            if ch == '#' {
+                set.insert((y as i64, x as i64));
             }
-            set.insert((y, x));
         }
     }
     set

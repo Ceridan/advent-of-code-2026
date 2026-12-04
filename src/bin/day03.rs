@@ -1,36 +1,34 @@
 use advent_of_code_2026::grid::Grid;
 use advent_of_code_2026::io;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Depth {
+    OneRow,
+    AllRows,
+}
+
 fn part1(input: &str) -> usize {
     let grid = Grid::from_str(input, |ch| ch);
-    let mut squares: usize = 0;
-    for y in 0..grid.y_size as i64 {
-        for x in 0..grid.x_size as i64 {
-            if grid.get_unwrapped(y, x) == &'.' {
-                continue;
-            }
-            for s in (x + 1)..grid.x_size as i64 {
-                if (grid.get_unwrapped(y, s) == &'#')
-                    && (grid.get(y + s - x, x).unwrap_or(&'.') == &'#')
-                    && (grid.get(y + s - x, x + s - x).unwrap_or(&'.') == &'#')
-                {
-                    squares += 1;
-                }
-            }
-        }
-    }
-    squares
+    calculate_squares(&grid, Depth::OneRow)
 }
 
 fn part2(input: &str) -> usize {
     let grid = Grid::from_str(input, |ch| ch);
+    calculate_squares(&grid, Depth::AllRows)
+}
+
+fn calculate_squares(grid: &Grid<char>, depth: Depth) -> usize {
     let mut squares: usize = 0;
     for y in 0..grid.y_size as i64 {
         for x in 0..grid.x_size as i64 {
             if grid.get_unwrapped(y, x) == &'.' {
                 continue;
             }
-            for ys in y..grid.x_size as i64 {
+            let y_limit = match depth {
+                Depth::OneRow => y + 1,
+                Depth::AllRows => grid.y_size as i64,
+            };
+            for ys in y..y_limit {
                 for xs in (x + 1)..grid.x_size as i64 {
                     if (grid.get_unwrapped(ys, xs) == &'#')
                         && (grid.get(y + (xs - x), x - (ys - y)).unwrap_or(&'.') == &'#')

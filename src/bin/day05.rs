@@ -46,7 +46,7 @@ impl Button {
 fn part1(input: &str) -> usize {
     let buttons = parse_input(input);
     let mut results: HashSet<(usize, usize)> = HashSet::new();
-    press_recursive(0, 0, &buttons, &mut results);
+    press_with_step_limit(0, 0, &buttons, &mut results, 3);
     results
         .into_iter()
         .map(|(val, _)| val)
@@ -55,15 +55,19 @@ fn part1(input: &str) -> usize {
         .sum()
 }
 
-fn part2(_input: &str) -> usize {
-    0
+fn part2(input: &str) -> usize {
+    let buttons = parse_input(input);
+    let mut results: HashSet<usize> = HashSet::new();
+    press_with_value_limit(0, &buttons, &mut results, 9999);
+    results.into_iter().sum()
 }
 
-fn press_recursive(
+fn press_with_step_limit(
     value: usize,
     steps: usize,
     buttons: &[Button],
     memo: &mut HashSet<(usize, usize)>,
+    step_limit: usize,
 ) {
     if memo.contains(&(value, steps)) {
         return;
@@ -71,12 +75,29 @@ fn press_recursive(
 
     memo.insert((value, steps));
 
-    if steps == 3 {
+    if steps >= step_limit {
         return;
     }
 
     for button in buttons {
-        press_recursive(button.press(value), steps + 1, buttons, memo);
+        press_with_step_limit(button.press(value), steps + 1, buttons, memo, step_limit);
+    }
+}
+
+fn press_with_value_limit(
+    value: usize,
+    buttons: &[Button],
+    memo: &mut HashSet<usize>,
+    value_limit: usize,
+) {
+    if memo.contains(&value) || value > value_limit {
+        return;
+    }
+
+    memo.insert(value);
+
+    for button in buttons {
+        press_with_value_limit(button.press(value), buttons, memo, value_limit);
     }
 }
 
@@ -103,6 +124,6 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(SAMPLE), 0);
+        assert_eq!(part2(SAMPLE), 35332647);
     }
 }

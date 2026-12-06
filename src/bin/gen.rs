@@ -59,11 +59,11 @@ fn main() {
     let code_template = format!(
         r#"use advent_of_code_2026::io;
 
-fn part1(_input: &str) -> i64 {{
+fn part1(_input: &str) -> usize {{
     0
 }}
 
-fn part2(_input: &str) -> i64 {{
+fn part2(_input: &str) -> usize {{
     0
 }}
 

@@ -7,7 +7,7 @@ pub struct Point2D {
 }
 
 impl Point2D {
-    pub fn manhattan_distance(&self, other: Point2D) -> usize {
+    pub fn manhattan_distance(self, other: Self) -> usize {
         (self.x.abs_diff(other.x) + self.y.abs_diff(other.y)) as usize
     }
 }

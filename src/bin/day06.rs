@@ -9,9 +9,9 @@ fn part1(input: &str) -> usize {
     find_center(&grid, corner, max_steps)
 }
 
-fn part2(input: &str, coords: HashMap<usize, Point2D>, target: usize) -> Point2D {
+fn part2(input: &str, coords: &HashMap<usize, Point2D>, target: usize) -> Point2D {
     let grid = parse_grid(input);
-    find_target(&grid, &coords, target)
+    find_target(&grid, coords, target)
 }
 
 fn find_target(
@@ -30,14 +30,16 @@ fn find_target(
             continue;
         }
         let id_candidates = search_candidates(grid, coords, id, step);
-        if id_candidates.len() == 1 {
-            let p = id_candidates[0];
+        if let [p] = id_candidates.as_slice() {
             let d = find_distance(grid, id, target) * step;
-            candidates.retain(|m| m.manhattan_distance(p) == d);
+            candidates.retain(|m| m.manhattan_distance(*p) == d);
         }
     }
 
-    candidates[0]
+    let [target_point] = candidates.as_slice() else {
+        panic!("expected unique target coords, candidate = {candidates:?}");
+    };
+    *target_point
 }
 
 fn search_candidates(
@@ -68,10 +70,11 @@ fn search_candidates(
 }
 
 fn step_size(grid: &HashMap<usize, Vec<usize>>, coords: &HashMap<usize, Point2D>) -> usize {
-    let one = coords.get(&1).unwrap();
-    let two = coords.get(&2).unwrap();
-    let dist = find_distance(grid, 1, 2);
-    one.manhattan_distance(*two) / dist
+    let mut iter = coords.iter();
+    let (&u1, &p1) = iter.next().unwrap();
+    let (&u2, &p2) = iter.next().unwrap();
+    let dist = find_distance(grid, u1, u2);
+    p1.manhattan_distance(p2) / dist
 }
 
 fn find_corner(grid: &HashMap<usize, Vec<usize>>) -> usize {
@@ -92,7 +95,7 @@ fn find_center(grid: &HashMap<usize, Vec<usize>>, corner: usize, max_steps: usiz
         }
 
         let p = path[&u];
-        for &v in grid.get(&u).unwrap() {
+        for &v in &grid[&u] {
             match dist.get(&v) {
                 None => {
                     dist.insert(v, d + 1);
@@ -122,7 +125,7 @@ fn find_distance(grid: &HashMap<usize, Vec<usize>>, start: usize, finish: usize)
             return d;
         }
 
-        for &v in grid.get(&u).unwrap() {
+        for &v in &grid[&u] {
             if visited.insert(v) {
                 queue.push_back((v, d + 1));
             }
@@ -153,7 +156,7 @@ fn main() {
         "Day 06, part 2: {}",
         part2(
             &input,
-            HashMap::from([
+            &HashMap::from([
                 (1, Point2D { x: 47, y: 30 }),
                 (2, Point2D { x: 29, y: 59 }),
                 (3, Point2D { x: 56, y: 35 }),
@@ -189,6 +192,6 @@ mod tests {
             (2, Point2D { x: 10, y: 22 }),
             (3, Point2D { x: 12, y: 20 }),
         ]);
-        assert_eq!(part2(SAMPLE, coords, 7), Point2D { x: 12, y: 22 });
+        assert_eq!(part2(SAMPLE, &coords, 7), Point2D { x: 12, y: 22 });
     }
 }

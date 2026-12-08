@@ -1,5 +1,7 @@
 use advent_of_code_2026::io;
 
+const MODIFIER: usize = 100000000000000;
+
 struct Parameters {
     seed: String,
     start: usize,
@@ -31,19 +33,37 @@ impl Parameters {
 
 fn part1(input: &str) -> String {
     let params = Parameters::parse(input);
-    let start = params.start - 1;
-    let mut password = params.seed;
-    let mut i = 0;
-    while password.len() < start + params.length {
-        let chunk: String = password[i..2 * i + 1].chars().rev().collect();
-        password.push_str(&chunk);
-        i += 1;
-    }
-    password[start..start + params.length].to_string()
+    search_password(&params, 0)
 }
 
-fn part2(_input: &str) -> String {
-    "".to_string()
+fn part2(input: &str) -> String {
+    let params = Parameters::parse(input);
+    search_password(&params, MODIFIER)
+}
+
+fn char_at(seed: &[u8], mut pos: usize) -> char {
+    let l = seed.len();
+    while pos >= l {
+        let d = pos - l;
+        let mut i = (2 * d).isqrt();
+        while i * (i + 1) / 2 > d {
+            i -= 1;
+        }
+        while (i + 1) * (i + 2) / 2 <= d {
+            i += 1;
+        }
+        let off = d - i * (i + 1) / 2;
+        pos = 2 * i - off;
+    }
+    seed[pos] as char
+}
+
+fn search_password(params: &Parameters, offset: usize) -> String {
+    let start = params.start - 1 + offset;
+    let seed = params.seed.as_bytes();
+    (start..start + params.length)
+        .map(|pos| char_at(seed, pos))
+        .collect()
 }
 
 fn main() {
@@ -69,6 +89,6 @@ Password length: 8
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(SAMPLE), "");
+        assert_eq!(part2(SAMPLE), "edebcaac");
     }
 }

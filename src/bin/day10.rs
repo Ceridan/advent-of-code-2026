@@ -1,7 +1,7 @@
 use advent_of_code_2026::grid::Grid;
 use advent_of_code_2026::io;
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
+use std::collections::{BinaryHeap, HashMap, VecDeque};
 
 type Point = (i64, i64);
 
@@ -38,26 +38,6 @@ fn search_robots(grid: &Grid<char>) -> Vec<Robot> {
         }
     }
     robots
-}
-
-fn find_path(grid: &Grid<char>, robot: Robot) -> usize {
-    let mut visited = HashSet::new();
-    let mut queue = VecDeque::from([(robot.start, 0)]);
-    while let Some((pos, steps)) = queue.pop_front() {
-        if pos == robot.finish {
-            return steps;
-        }
-        if !visited.insert(pos) {
-            continue;
-        }
-        let (y, x) = pos;
-        for (dy, dx) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
-            if grid.get_unwrapped(y + dy, x + dx) != &'#' {
-                queue.push_back(((y + dy, x + dx), steps + 1));
-            }
-        }
-    }
-    panic!("no path found");
 }
 
 fn compute_distances(grid: &Grid<char>, finish: Point) -> HashMap<Point, usize> {
@@ -131,10 +111,10 @@ fn part1(input: &str) -> usize {
     let mut region_total_mult = 1;
     for grid in grids {
         let robots = search_robots(&grid);
-        let mut region_total = 0;
-        for robot in robots {
-            region_total += find_path(&grid, robot);
-        }
+        let region_total: usize = robots
+            .into_iter()
+            .map(|r| compute_distances(&grid, r.finish)[&r.start])
+            .sum();
         region_total_mult *= region_total;
     }
     region_total_mult
@@ -146,7 +126,6 @@ fn part2(input: &str) -> usize {
     for grid in grids {
         let robots = search_robots(&grid);
         let region_total = find_path_broadcast(&grid, &robots);
-        println!("regional = {region_total}");
         region_total_mult *= region_total;
     }
     region_total_mult
